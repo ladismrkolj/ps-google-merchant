@@ -233,25 +233,38 @@ class GoogleCategoryService
     }
 
     /**
+     * Google category of a shop category. A category without a mapping of its own inherits the one of its nearest
+     * mapped parent, so a newly created subcategory is never exported without google_product_category.
+     *
      * @return array{id: int, name: string}|null
      */
     public function getMapping(int $idCategory, int $idShop): ?array
     {
-        $row = Db::getInstance()->getRow(
-            'SELECT `google_category_id`, `google_category_name`
-             FROM `' . _DB_PREFIX_ . 'gmc_category_mapping`
-             WHERE `id_category` = ' . (int) $idCategory . '
-               AND `id_shop` = ' . (int) $idShop
-        );
+        $db = Db::getInstance();
+        $idCurrent = $idCategory;
 
-        if (!$row) {
-            return null;
+        // The loop bound only protects against a corrupt (cyclic) tree; real trees are a handful of levels deep.
+        for ($level = 0; $idCurrent > 1 && $level < 20; ++$level) {
+            $row = $db->getRow(
+                'SELECT `google_category_id`, `google_category_name`
+                 FROM `' . _DB_PREFIX_ . 'gmc_category_mapping`
+                 WHERE `id_category` = ' . $idCurrent . '
+                   AND `id_shop` = ' . (int) $idShop
+            );
+
+            if ($row) {
+                return [
+                    'id' => (int) $row['google_category_id'],
+                    'name' => (string) $row['google_category_name'],
+                ];
+            }
+
+            $idCurrent = (int) $db->getValue(
+                'SELECT `id_parent` FROM `' . _DB_PREFIX_ . 'category` WHERE `id_category` = ' . $idCurrent
+            );
         }
 
-        return [
-            'id' => (int) $row['google_category_id'],
-            'name' => (string) $row['google_category_name'],
-        ];
+        return null;
     }
 
     /**

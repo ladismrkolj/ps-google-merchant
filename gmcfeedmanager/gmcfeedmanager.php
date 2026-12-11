@@ -94,7 +94,7 @@ class Gmcfeedmanager extends Module
     {
         $this->name = 'gmcfeedmanager';
         $this->tab = 'smart_shopping';
-        $this->version = '1.0.6';
+        $this->version = '1.0.7';
         $this->author = 'Vladimir Smrkolj';
         $this->need_instance = 0;
         $this->bootstrap = true;
