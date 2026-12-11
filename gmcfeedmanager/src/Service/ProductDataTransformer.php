@@ -63,12 +63,12 @@ class ProductDataTransformer
         $rule = $this->getProductRule((int) $product->id, $idProductAttribute);
 
         if ($rule !== null && (bool) $rule['is_excluded']) {
-            return ['excluded' => true, 'id' => $this->buildId($product, $idProductAttribute)];
+            return ['excluded' => true, 'id' => $this->buildId($product, $idProductAttribute, $combination)];
         }
 
         $data = [
             'excluded' => false,
-            'id' => $this->buildId($product, $idProductAttribute),
+            'id' => $this->buildId($product, $idProductAttribute, $combination),
             'title' => $this->buildTitle($product, $combination, $idLang, $rule),
             'description' => $this->buildDescription($product),
             'link' => $this->buildLink($product, $idLang, $idShop, $idProductAttribute),
@@ -77,7 +77,7 @@ class ProductDataTransformer
         ];
 
         if ($idProductAttribute > 0) {
-            $data['item_group_id'] = (string) $product->id;
+            $data['item_group_id'] = OfferId::build((int) $product->id, (string) $product->reference);
         }
 
         $images = $this->buildImages($product, $idProductAttribute);
@@ -134,11 +134,9 @@ class ProductDataTransformer
         return $data;
     }
 
-    private function buildId(Product $product, int $idProductAttribute): string
+    private function buildId(Product $product, int $idProductAttribute, ?Combination $combination = null): string
     {
-        return $idProductAttribute > 0
-            ? $product->id . '_' . $idProductAttribute
-            : (string) $product->id;
+        return OfferId::build((int) $product->id, (string) $product->reference, $idProductAttribute, (string) ($combination?->reference ?? ''));
     }
 
     /**

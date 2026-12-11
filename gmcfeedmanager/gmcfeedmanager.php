@@ -94,7 +94,7 @@ class Gmcfeedmanager extends Module
     {
         $this->name = 'gmcfeedmanager';
         $this->tab = 'smart_shopping';
-        $this->version = '1.0.5';
+        $this->version = '1.0.6';
         $this->author = 'Vladimir Smrkolj';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -374,7 +374,8 @@ class Gmcfeedmanager extends Module
             return;
         }
 
-        $this->deleteOffers([$object->id_product . '_' . $object->id]);
+        $productReference = (string) Db::getInstance()->getValue('SELECT reference FROM `' . _DB_PREFIX_ . 'product` WHERE id_product = ' . (int) $object->id_product);
+        $this->deleteOffers([\GmcFeedManager\Service\OfferId::build((int) $object->id_product, $productReference, (int) $object->id, (string) $object->reference)]);
     }
 
     /**
