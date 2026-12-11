@@ -9,11 +9,12 @@ if (!defined('_PS_VERSION_')) {
 /**
  * "Direct to cart" endpoint: /module/gmcfeedmanager/cart?id={id}&qty=1
  *
- * $id is exactly the module's own g:id format (simple product "102" or
- * combination "102_45"). This is what feed.php's g:checkout_link_template
+ * $id is the item's g:id (see GmcFeedManager\Service\OfferId: the product or
+ * variant reference; ids from module 1.0.x such as "102" or "102_45" still
+ * work). This is what feed.php's g:checkout_link_template
  * points Google at: Google replaces the literal "{id}" token in that
  * template with each item's own g:id before showing the link to a
- * shopper, so this controller has to accept that same combined form
+ * shopper, so this controller has to accept that id form
  * rather than plain PrestaShop id_product/id_product_attribute params.
  *
  * No token/auth: this is a public "add to cart" deep link clicked by
@@ -84,11 +85,7 @@ class GmcfeedmanagerCartModuleFrontController extends ModuleFrontController
      */
     private function parseOfferId(string $offerId): array
     {
-        if (!preg_match('/^(\d+)(?:_(\d+))?$/', $offerId, $matches)) {
-            return [0, 0];
-        }
-
-        return [(int) $matches[1], isset($matches[2]) ? (int) $matches[2] : 0];
+        return \GmcFeedManager\Service\OfferId::resolve($offerId);
     }
 
     private function redirectToSafety(): void
